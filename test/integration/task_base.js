@@ -1,6 +1,6 @@
 let assert = require('assert');
 let h = require('./helpers');
-let exec = require('child_process').execSync;
+let { execSync: exec, execFileSync } = require('child_process');
 
 const PROJECT_DIR = process.env.PROJECT_DIR;
 const JAKE_CMD = `${PROJECT_DIR}/bin/cli.js`;
@@ -15,6 +15,12 @@ suite('taskBase', function () {
     assert.equal(out, 'default task');
     out = exec(`${JAKE_CMD} -q default`).toString().trim();
     assert.equal(out, 'default task');
+  });
+
+  test('uses the final extension of an explicitly named Jakefile', function () {
+    let out = execFileSync(process.execPath,
+      [JAKE_CMD, '-q', '-f', 'fixtures/jakefile.ts.js']).toString().trim();
+    assert.equal(out, 'JavaScript Jakefile');
   });
 
   test('task with no action', function () {

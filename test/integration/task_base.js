@@ -105,6 +105,11 @@ suite('taskBase', function () {
     assert.equal(out, 'bar:promise task\nbar:dependOnpromise task saw value 123654');
   });
 
+  test('task returning null', function () {
+    let out = exec(`${JAKE_CMD} -q bar:nullValue`).toString().trim();
+    assert.equal(out, 'bar:nullValue task');
+  });
+
   test('failing promise async task', function () {
     try {
       exec(`${JAKE_CMD} -q bar:brokenPromise`);

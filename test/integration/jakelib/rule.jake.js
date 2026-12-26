@@ -218,3 +218,54 @@ task('clean', function () {
   rmRf('./foo');
   rmRf('./tmp');
 });
+
+////////////////////////////////////////////////////////////
+// Async Rules
+namespace('asyncRule', function () {
+  let wait = function () {
+    return new Promise(function (resolve) {
+      setTimeout(resolve, 50);
+    });
+  };
+
+  file('tmp_async.src', function () {
+    fs.writeFileSync('tmp_async.src', 'src');
+  });
+
+  rule('.promise', '.src', async function () {
+    await wait();
+    copy(this.source, this.name, 'promise rule');
+    return 'promise value';
+  });
+
+  rule('.rejected', '.src', async function () {
+    await wait();
+    throw new Error('rejected rule');
+  });
+
+  rule('.both', '.src', {async: true}, async function () {
+    await wait();
+    copy(this.source, this.name, 'both rule');
+    complete();
+  });
+
+  rule('.callback', '.src', {async: true}, function () {
+    setTimeout(() => {
+      copy(this.source, this.name, 'callback rule');
+      complete();
+    }, 50);
+  });
+
+  task('promise', ['tmp_async.promise'], function () {
+    console.log('saw ' + jake.Task['asyncRule:tmp_async.promise'].value);
+  });
+
+  task('rejected', ['tmp_async.rejected'], function () {
+    console.log('should not run');
+  });
+
+  task('both', ['tmp_async.both', 'tmp_async.callback'], function () {
+    console.log('both task');
+  });
+});
+////////////////////////////////////////////////////////////

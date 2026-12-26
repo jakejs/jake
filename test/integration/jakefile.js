@@ -147,6 +147,12 @@ namespace('bar', function () {
     console.log('bar:dependOnpromise task saw value', jake.Task["bar:promise"].value);
   });
 
+  desc('The bar:nullValue task returns null.');
+  task('nullValue', function () {
+    console.log('bar:nullValue task');
+    return null;
+  });
+
   desc('The bar:brokenPromise task is a failing Q-promise based async task.');
   task('brokenPromise', function () {
     return Q()

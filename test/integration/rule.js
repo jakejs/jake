@@ -41,6 +41,10 @@ let cleanUpAndNext = function (callback) {
     , 'tmp_dep2.c'
     , 'tmp_dep2.o'
     , 'tmp_dep2.oo'
+    , 'tmp_async.src'
+    , 'tmp_async.promise'
+    , 'tmp_async.both'
+    , 'tmp_async.callback'
     , 'foo'
     , 'foo.html'
   ];
@@ -86,6 +90,26 @@ suite('rule', function () {
     let data = fs.readFileSync(process.cwd() + '/tmp');
     assert.equal('src_1src_2', data.toString());
     cleanUpAndNext();
+  });
+
+  test('rule returning a promise', function () {
+    let out = exec(`${JAKE_CMD} -q asyncRule:promise`).toString().trim();
+    assert.equal(out, 'promise rule\nsaw promise value');
+  });
+
+  test('rule returning a promise that rejects', function () {
+    assert.throws(function () {
+      exec(`${JAKE_CMD} asyncRule:rejected`, {stdio: 'pipe'});
+    }, function (err) {
+      assert(err.stderr.toString().indexOf('Error: rejected rule') > -1);
+      assert.equal(err.stdout.toString().indexOf('should not run'), -1);
+      return true;
+    });
+  });
+
+  test('rule returning a promise and calling complete', function () {
+    let out = exec(`${JAKE_CMD} -q asyncRule:both`).toString().trim();
+    assert.equal(out, 'both rule\ncallback rule\nboth task');
   });
 
   test('rule w pattern w/o folder w/o namespace', function () {
